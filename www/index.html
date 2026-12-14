@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#181115">
+<!-- Versión web para iPhone: instalar con Safari → Compartir → «Añadir a pantalla de inicio» -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FindTrack">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>FindTrack · Control de gastos</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="animations.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="bg" aria-hidden="true"><i></i><i></i></div>
+<header class="top">
+  <div class="logo">
+    <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#e5566a"/><path d="M12 14h16M20 14v14" stroke="#f3e7e9" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="10" r="4" fill="#ff8fa3"/></svg>
+    <span>Find<b>Track</b></span>
+  </div>
+  <input type="search" id="q" placeholder="Buscar por descripción o categoría" aria-label="Buscar">
+  <div class="hdr">
+    <button class="btn ghost sm" id="btnSpot" title="Brillo del cursor" aria-label="Brillo del cursor" aria-pressed="true"><i data-lucide="mouse-pointer"></i></button>
+    <button class="btn ghost sm" id="btnEstilo" title="Cambiar de estilo" aria-label="Cambiar de estilo" aria-pressed="false"><i data-lucide="sparkles"></i></button>
+    <button class="btn ghost sm" id="btnModo" title="Cambiar de modo" aria-label="Cambiar de modo" aria-pressed="false"><i data-lucide="layout-grid"></i></button>
+    <button class="btn ghost sm" id="btnCfg" title="Configuración" aria-label="Configuración"><i data-lucide="cog"></i></button>
+    <button class="btn" id="btnNew" title="Nueva transacción"><i data-lucide="plus"></i><span>Nueva</span></button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="side" id="nav" aria-label="Secciones">
+    <button data-v="simple"><i data-lucide="home"></i><span class="l">Inicio</span><span class="s" aria-hidden="true">Inicio</span></button>
+    <button data-v="resumen" class="on"><i data-lucide="layout-dashboard"></i><span class="l">Resumen</span><span class="s" aria-hidden="true">Resumen</span></button>
+    <button data-v="movs"><i data-lucide="list"></i><span class="l">Movimientos</span><span class="s" aria-hidden="true">Movs.</span></button>
+    <button data-v="notas"><i data-lucide="notebook"></i><span class="l">Notas</span><span class="s" aria-hidden="true">Notas</span></button>
+    <button data-v="fijos"><i data-lucide="repeat"></i><span class="l">Fijos</span><span class="s" aria-hidden="true">Fijos</span></button>
+    <button data-v="stats"><i data-lucide="bar-chart"></i><span class="l">Estadísticas</span><span class="s" aria-hidden="true">Stats</span></button>
+    <button data-v="graf"><i data-lucide="pie-chart"></i><span class="l">Gráficos</span><span class="s" aria-hidden="true">Gráficos</span></button>
+    <button data-v="extras"><i data-lucide="sparkles"></i><span class="l">Extras</span><span class="s" aria-hidden="true">Extras</span></button>
+    <button data-v="ajustes"><i data-lucide="settings"></i><span class="l">Ajustes</span><span class="s" aria-hidden="true">Ajustes</span></button>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <section class="view" id="v-simple"><div id="simpleBox"></div></section>
+    <section class="view on" id="v-resumen">
+      <h1>Resumen</h1>
+      <div id="cierre"></div>
+      <div id="alerts" aria-live="polite"></div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="view" id="v-movs">
+      <h1>Movimientos</h1>
+      <div id="qcMovs"></div>
+      <details class="card filt">
+        <summary>Filtros y orden</summary>
+        <div class="filters">
+          <select id="fType" aria-label="Tipo"><option value="">Todos los tipos</option><option value="ingreso">Ingresos</option><option value="gasto">Gastos</option></select>
+          <select id="fCat" aria-label="Categoría"></select>
+          <input type="date" id="fFrom" title="Desde" data-clear="1">
+          <input type="date" id="fTo" title="Hasta" data-clear="1">
+          <input type="number" id="fMin" min="0" placeholder="Monto mín." aria-label="Monto mínimo">
+          <input type="number" id="fMax" min="0" placeholder="Monto máx." aria-label="Monto máximo">
+          <select id="sort" aria-label="Ordenar">
+            <option value="fecha-desc">Fecha ↓ (recientes)</option>
+            <option value="fecha-asc">Fecha ↑ (antiguas)</option>
+            <option value="monto-desc">Monto ↓ (mayor)</option>
+            <option value="monto-asc">Monto ↑ (menor)</option>
+            <option value="cat-asc">Categoría A–Z</option>
+          </select>
+          <button class="btn ghost" id="fClear" type="button">Limpiar</button>
+        </div>
+      </details>
+      <p class="muted" id="count"></p>
+      <div id="list" class="card"></div>
+    </section>
+
+    <section class="view" id="v-notas">
+      <h1>Notas</h1>
+      <form class="nt" id="ntForm" autocomplete="off" novalidate>
+        <div class="qc-box"><input type="text" class="qc-in" id="ntIn" enterkeyhint="send"><button type="button" class="qc-mic" aria-label="Dictar una nota o pendiente"><i data-lucide="mic"></i></button><button type="submit" class="qc-go" aria-label="Guardar"><i data-lucide="check"></i></button></div>
+        <p class="qc-hint" role="status" aria-live="polite"></p>
+      </form>
+      <div class="nt-top"><p class="muted nt-info" id="ntInfo"></p><button type="button" class="btn ghost" id="ntNueva">Nueva con detalles</button></div>
+      <div id="ntList"></div>
+    </section>
+    <section class="view" id="v-fijos">
+      <h1>Gastos e ingresos fijos</h1>
+      <div class="seg" id="fxTabs"><button type="button" data-t="g" class="on">Gastos fijos</button><button type="button" data-t="i">Ingresos fijos</button></div>
+      <div id="fxG" class="fxp">
+        <div id="fxSum" class="fxs"></div>
+        <div class="row-end"><button class="btn" id="btnFx"><i data-lucide="plus"></i><span>Nuevo gasto fijo</span></button></div>
+        <div id="fxList"></div>
+      </div>
+      <div id="fxI" class="fxp" hidden>
+        <div id="ifSum" class="fxs"></div>
+        <div class="row-end"><button class="btn" id="btnIfNew"><i data-lucide="plus"></i><span>Nuevo ingreso fijo</span></button></div>
+        <div id="ifCards"></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-stats">
+      <h1>Estadísticas</h1>
+      <div id="st"></div>
+    </section>
+
+    <section class="view" id="v-graf">
+      <h1>Gráficos</h1>
+      <div id="gEmpty"></div>
+      <div class="card"><h2>Gastos por categoría</h2><canvas id="cPie" height="220"></canvas><div id="legend" class="legend"></div></div>
+      <div class="card"><h2>Ingresos vs gastos <small>verde = ingresos · rojo = gastos</small></h2><canvas id="cBar" height="220"></canvas></div>
+      <div class="card"><h2>Evolución del saldo</h2><canvas id="cLine" height="220"></canvas></div>
+    </section>
+
+    <section class="view" id="v-extras">
+      <h1>Extras</h1>
+      <div id="tip" class="card tip"></div>
+      <div class="ex-grid">
+        <div class="card ex"><i data-lucide="calculator"></i><div><strong>Simulador de compra</strong><p>Descubre si puedes permitirte algo antes de comprarlo, incluso a meses.</p></div><button class="btn" id="btnSim">¿Puedo permitirme esto?</button></div>
+        <div class="card ex"><i data-lucide="handshake"></i><div><strong>Deudas entre amigos</strong><p id="debtSum">Lo que debes y lo que te deben, sin intereses. No cuenta en tu resumen.</p></div><button class="btn" id="btnDeudas">Ver deudas</button></div>
+      </div>
+      <div class="card" id="goalsBox">
+        <div class="hm-head"><h2>Metas de ahorro</h2><button class="btn" id="btnGoal"><i data-lucide="plus"></i><span>Nueva meta</span></button></div>
+        <div id="goalList"></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-ajustes">
+      <h1>Ajustes</h1>
+      <div class="card cfg">
+        <label>Presupuesto mensual (MXN)<input type="number" id="budget" min="0" step="0.01" inputmode="decimal" placeholder="0.00"><small class="fe" id="e-budget"></small></label>
+        <button type="button" class="btn ghost cb-open" id="btnCatBud"><i data-lucide="target"></i><span>Límites por categoría</span><small class="muted" id="cbResumen"></small></button>
+        
+      </div>
+      <div class="card set">
+        <button class="btn ghost" id="btnCats"><i data-lucide="tags"></i>Categorías</button>
+        <button class="btn ghost" id="btnTheme"><i data-lucide="sun-moon"></i>Cambiar tema</button>
+      </div>
+      <div class="card av" id="avBox">
+        <h2>Avisos</h2>
+        <div id="avBody"></div>
+      </div>
+      <div class="card bk" id="bkBox">
+        <h2>Respaldo de tus datos</h2>
+        <p class="muted">Tus datos solo viven en este celular. Guarda un respaldo completo (movimientos, fijos, metas, deudas, categorías y ajustes) fuera de la app: como archivo en Archivos o iCloud, o copiado en tus notas o en un chat contigo. Para recuperarlo, usa Importar archivo o Pegar respaldo.</p>
+        <p class="muted" id="bkInfo"></p>
+        <p class="muted" id="bkEspacio"></p>
+        <div class="set">
+          <button class="btn" id="btnBkFile" hidden><i data-lucide="download"></i>Guardar como archivo</button>
+          <button class="btn" id="btnBkCopy"><i data-lucide="copy"></i>Copiar respaldo</button>
+          <button class="btn ghost" id="btnBkPaste"><i data-lucide="clipboard-paste"></i>Pegar respaldo</button>
+          <button class="btn ghost" id="btnImp"><i data-lucide="upload"></i>Importar archivo</button>
+          <input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden>
+          <button class="btn ghost" id="btnCsv"><i data-lucide="download"></i>Exportar CSV</button>
+          <button class="btn ghost" id="btnUndo" hidden><i data-lucide="undo-2"></i>Deshacer último cambio</button>
+          <button class="btn ghost danger" id="btnWipe"><i data-lucide="trash-2"></i>Borrar todo</button>
+        </div>
+        <small class="muted" id="undoInfo" hidden></small>
+        <div class="bk-auto" id="bkAuto">
+          <h3>Copias automáticas</h3>
+          <p class="muted">Una vez al día, si hubo cambios, la app guarda una copia en este celular y conserva las 3 más recientes. Sirven para volver atrás después de un error, pero no sustituyen al respaldo: si pierdes el celular o borras la app, se pierden con ella.</p>
+          <ul class="bk-auto-list" id="bkAutoList"></ul>
+        </div>
+        <div class="bk-danados" id="bkDanados" hidden>
+          <p id="bkDanadosTxt"></p>
+          <div class="set"><button class="btn ghost" id="btnDanCopy"><i data-lucide="copy"></i>Copiar copia dañada</button><button class="btn ghost danger" id="btnDanDel"><i data-lucide="trash-2"></i>Borrar copias dañadas</button></div>
+        </div>
+      </div>
+      <div class="card news" id="newsBox">
+        <h2>Novedades</h2>
+        <p class="muted">FindTrack · Control de gastos personales</p>
+        <p id="verTxt"></p>
+        <div class="set"><button class="btn ghost" id="btnNews"><i data-lucide="sparkles"></i>Ver novedades</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button class="fab" id="fab" aria-label="Nueva transacción"><i data-lucide="plus"></i></button>
+<div id="toasts" aria-live="polite"></div>
+
+<dialog id="dlgQuick" class="qk-dlg" aria-labelledby="qkTitle">
+  <div class="qk">
+    <h2 id="qkTitle"></h2>
+    <p class="qk-meta" id="qkMeta"></p>
+    <ul class="qk-list" id="qkList"></ul>
+    <label class="qk-sep" id="qkSepBox" hidden><input type="checkbox" id="qkSep"><span id="qkSepTxt"></span></label>
+    <p class="qk-note" id="qkAviso" role="status"></p>
+    <div class="row"><button type="button" class="btn ghost" id="qkNo"></button><button type="button" class="btn ghost" id="qkEdit"></button><button type="button" class="btn" id="qkOk"></button></div>
+  </div>
+</dialog>
+<dialog id="dlgTx">
+  <form id="frm" novalidate>
+    <h2 id="dlgTitle">Nueva transacción</h2>
+    <div class="seg tipo" id="tTypeSeg" role="group" aria-label="Tipo"><button type="button" data-v="gasto" class="on" aria-pressed="true">Gasto</button><button type="button" data-v="ingreso" aria-pressed="false">Ingreso</button></div>
+    <input type="hidden" id="tType" value="gasto">
+    <label>Monto (MXN)<input id="tAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00"><small class="fe" id="e-tAmount"></small></label>
+    <div class="g2">
+    <label>Fecha<input id="tDate" type="date" title="Elige una fecha"><small class="fe" id="e-tDate"></small><small class="hint-prog" id="tDateHint" aria-live="polite"></small></label>
+    <label>Categoría<select id="tCat"></select><small class="fe" id="e-tCat"></small></label>
+    </div>
+    <label class="chk" id="tApartarBox" hidden><span class="chk-t">Apartar desde hoy<small>Lo resta de tu dinero disponible desde ya, aunque el pago sea después. Tu saldo real no cambia hasta ese día.</small></span><input type="checkbox" id="tApartar"></label>
+    <label>Descripción (opcional)<input id="tDesc" maxlength="80" list="tDescs" autocomplete="off"><small class="fe" id="e-tDesc"></small></label>
+    <datalist id="tDescs"></datalist>
+    <label>Método de pago<select id="tPay"><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option><option value="transferencia">Transferencia</option></select></label>
+    <label>Notas (opcional)<textarea id="tNotes" rows="2" maxlength="200"></textarea></label>
+    <p id="err" class="err" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" id="tCancel">Cancelar</button><button class="btn">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgFx">
+  <form id="frmFx" novalidate>
+    <h2 id="fxTitle">Nuevo gasto fijo</h2>
+    <label>Descripción<input id="xDesc" maxlength="80" placeholder="Ej. Renta, Celular a meses"><small class="fe" id="e-xDesc"></small></label>
+    <div class="g2">
+      <label>Monto de cada pago (MXN)<input id="xAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00"><small class="fe" id="e-xAmount"></small></label>
+      <label>Se repite cada<select id="xFreq"><option value="mensual">Mes</option><option value="semanal">Semana</option></select></label>
+    </div>
+    <div class="g2">
+      <label>Primer pago<input id="xStart" type="date" title="Elige una fecha"><small class="fe" id="e-xStart"></small></label>
+      <label>Categoría<select id="xCat"></select><small class="fe" id="e-xCat"></small></label>
+    </div>
+    <div class="g2">
+      <label>Método de pago<select id="xPay"><option value="efectivo">Efectivo</option><option value="tarjeta">Tarjeta</option><option value="transferencia">Transferencia</option></select></label>
+      <label>Duración<select id="xDur"><option value="sin">Sin fin (fijo)</option><option value="cuotas">Temporal (a pagos)</option></select></label>
+    </div>
+    <label id="xTotalWrap" hidden>Número de pagos<input id="xTotal" type="number" min="2" max="360" step="1" inputmode="numeric" placeholder="12"><small class="fe" id="e-xTotal"></small></label>
+    <label class="chk"><span class="chk-t">Cuenta para el límite de presupuesto mensual<small>Apágalo para gastos que no deben consumir tu límite; se restan de tu saldo igual.</small></span><input type="checkbox" id="xPres" checked></label>
+    <label>Notas (opcional)<textarea id="xNotes" rows="2" maxlength="200"></textarea></label>
+    <p id="xHint" class="muted" hidden></p>
+    <p id="xErr" class="err" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" id="xCancel">Cancelar</button><button class="btn">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgCatBud" aria-labelledby="cbTitle">
+  <form id="frmCatBud" novalidate>
+    <h2 id="cbTitle">Límites por categoría</h2>
+    <p class="muted">Ponle un tope mensual a las categorías que quieras; déjalo vacío para no ponerle límite. Te avisamos al llegar al 80 % y al pasarte.</p>
+    <div class="cb-list" id="cbList"></div>
+    <p class="muted" id="cbSuma"></p>
+    <p id="cbErr" class="err" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" id="cbCancel">Cancelar</button><button class="btn">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgGoal">
+  <form id="frmGoal" novalidate>
+    <h2 id="goalTitle">Nueva meta</h2>
+    <label>Nombre de la meta<input id="gName" maxlength="40" placeholder="Ej. Viaje de fin de año"><small class="fe" id="e-gName"></small></label>
+    <div class="g2">
+      <label>Monto objetivo (MXN)<input id="gTarget" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00"><small class="fe" id="e-gTarget"></small></label>
+      <label>Fecha límite (opcional)<input id="gDate" type="date" title="Sin fecha" data-clear="1"><small class="fe" id="e-gDate"></small></label>
+    </div>
+    <p id="gErr" class="err" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" id="gCancel">Cancelar</button><button class="btn">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgAport">
+  <form id="frmAport" novalidate>
+    <h2 id="apTitle">Aportar</h2>
+    <label>Monto (MXN)<input id="aAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00"><small class="fe" id="e-aAmount"></small></label>
+    <label>Fecha<input id="aDate" type="date" title="Elige una fecha"><small class="fe" id="e-aDate"></small><small class="hint-prog" id="aDateHint" aria-live="polite"></small></label>
+    <label class="chk" id="aApartarBox" hidden><span class="chk-t">Apartar desde hoy<small>Lo resta de tu dinero disponible desde ya, aunque el pago sea después. Tu saldo real no cambia hasta ese día.</small></span><input type="checkbox" id="aApartar"></label>
+    <p id="aErr" class="err" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" id="aCancel">Cancelar</button><button class="btn">Aportar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgHeat" class="heat-dlg">
+  <h2>Gasto por día <small class="muted">último año</small></h2>
+  <div id="hmBig"></div>
+  <div class="row"><button class="btn ghost" id="hClose">Cerrar</button></div>
+</dialog>
+
+<dialog id="dlgDet" class="det-dlg">
+  <h2 id="dtTitle"></h2>
+  <p class="muted" id="dtHint"></p>
+  <div class="dt-sum" id="dtSum"></div>
+  <div id="dtBody"></div>
+  <div class="row"><button type="button" class="btn ghost" id="dtClose">Cerrar</button></div>
+</dialog>
+
+<dialog id="dlgNota" aria-labelledby="ntDlgTitle">
+  <form id="frmNota" novalidate>
+    <h2 id="ntDlgTitle">Nueva nota</h2>
+    <div class="seg" id="ntTipo" role="group" aria-label="Tipo de entrada"><button type="button" data-v="nota" class="on" aria-pressed="true">Nota</button><button type="button" data-v="pendiente" aria-pressed="false">Pendiente</button></div>
+    <label>Título (opcional)<input id="ntTitulo" maxlength="80" autocomplete="off"></label>
+    <label>Descripción (opcional)<textarea id="ntTexto" rows="3" maxlength="500"></textarea></label>
+    <div class="g2">
+      <label>Tipo de nota<select id="ntCat"></select></label>
+      <label>Valor estimado (MXN)<input id="ntValor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></label>
+    </div>
+    <div class="g2">
+      <label>Día<input id="ntFecha" type="date"></label>
+      <label>Hora<input id="ntHora" type="time"></label>
+    </div>
+    <label class="chk"><span class="chk-t">Son varias cosas distintas<small>Cada una se marca por separado.</small></span><input type="checkbox" id="ntVarias"></label>
+    <div id="ntItemsBox" hidden>
+      <ul class="nt-edit-items" id="ntItems"></ul>
+      <button type="button" class="btn ghost" id="ntAddItem">+ Agregar elemento</button>
+    </div>
+    <p id="ntErr" class="err" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" id="ntCancel">Cancelar</button><button class="btn">Guardar</button></div>
+  </form>
+</dialog>
+<dialog id="dlgSim">
+  <form id="frmSim" novalidate>
+    <h2>¿Puedo permitirme esto?</h2>
+    <label>¿Cuánto cuesta? (MXN)<input id="simMonto" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00"><small class="fe" id="e-simMonto"></small></label>
+    <label>¿Qué es? (opcional)<input id="simNombre" maxlength="60" placeholder="Ej. Laptop, viaje"></label>
+    <label>¿En cuántos meses?<select id="simMeses"><option value="1">1 (de contado)</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select></label>
+    <div id="simOut" aria-live="polite"></div>
+    <div class="row"><button type="button" class="btn ghost" id="simClose">Cerrar</button><button class="btn">Simular</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgFixed">
+  <form id="frmIf" novalidate>
+    <h2 id="ifTitle">Nuevo ingreso fijo</h2>
+    <label>Nombre<input id="ifNombre" maxlength="40" placeholder="Ej. Salario"><small class="fe" id="e-ifNombre"></small></label>
+    <div class="g2">
+      <label>Monto (MXN)<input id="ifMonto" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00"><small class="fe" id="e-ifMonto"></small></label>
+      <label>Se repite cada<select id="ifFreq"><option value="mensual">Mes</option><option value="semanal">Semana</option></select></label>
+    </div>
+    <label id="ifDiaWrap">Día del mes (1–28)<input id="ifDia" type="number" min="1" max="28" step="1" inputmode="numeric" placeholder="1"><small class="fe" id="e-ifDia"></small></label>
+    <div id="ifDiasWrap" class="wds-wrap" hidden><span class="fl">Días de la semana</span><div class="wds" id="ifDias" role="group" aria-label="Días de la semana"></div><small class="fe" id="e-ifDias"></small></div>
+    <label>Categoría<select id="ifCat"></select><small class="fe" id="e-ifCat"></small></label>
+    <label class="chk"><span class="chk-t">Activo<small>Cuenta como ingreso esperado</small></span><input type="checkbox" id="ifActivo" checked></label>
+    <label class="chk"><span class="chk-t">Registrar como movimiento cuando llegue<small>Si ya registras este ingreso a mano, desmarca esta opción para no duplicarlo.</small></span><input type="checkbox" id="ifAuto" checked></label>
+    <p id="ifErr" class="err" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" id="ifClose">Cerrar</button><button class="btn">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgCfg">
+  <h2>Configuración</h2>
+  <div class="cfg-list">
+    <div class="cfg-row"><div><strong>Modo de la app</strong><small>Simple muestra solo lo esencial: saldo, registrar y últimos movimientos.</small></div><div class="seg" data-k="modo"><button type="button" data-v="completo">Completo</button><button type="button" data-v="simple">Simple</button></div></div>
+    <div class="cfg-row"><div><strong>Registro por voz</strong><small>Automático guarda al terminar de hablar (con Deshacer). Si dudo de algo, te pido confirmar.</small></div><div class="seg" data-k="voz"><button type="button" data-v="auto">Automático</button><button type="button" data-v="confirmar">Confirmar</button></div></div>
+    <div class="cfg-row"><div><strong>Estilo visual</strong><small>Aurora cambia colores, formas y tipografía. Tus datos no cambian.</small></div><div class="seg" data-k="estilo"><button type="button" data-v="clasico">Clásico</button><button type="button" data-v="aurora">Aurora</button></div></div>
+    <div class="cfg-row"><strong>Idioma</strong><div class="seg" data-k="lang"><button type="button" data-v="es">Español</button><button type="button" data-v="en">English</button></div></div>
+    <div class="cfg-row"><div><strong>Moneda</strong><small>Solo cambia el símbolo y el formato. Tus montos no se convierten.</small></div>
+      <select id="cfgCur" aria-label="Moneda"><option value="MXN">Peso mexicano · MXN</option><option value="USD">Dólar · USD</option><option value="EUR">Euro · EUR</option><option value="COP">Peso colombiano · COP</option><option value="ARS">Peso argentino · ARS</option><option value="CLP">Peso chileno · CLP</option></select></div>
+    <div class="cfg-row"><strong>Tema</strong><div class="seg" data-k="theme"><button type="button" data-v="dark">Oscuro</button><button type="button" data-v="light">Claro</button></div></div>
+    <div class="cfg-row"><div><strong>Cerrar al guardar</strong><small>Cierra la ventana al añadir un movimiento, gasto fijo o ingreso fijo. Apágalo para añadir varios seguidos.</small></div><button type="button" class="switch" id="cfgAuto" role="switch" aria-checked="true" aria-label="Cerrar al guardar"><i></i></button></div>
+    <div class="cfg-row"><div><strong>Brillo del cursor</strong><small>Luz suave que sigue al mouse</small></div><button type="button" class="switch" id="cfgSpot" role="switch" aria-checked="true" aria-label="Brillo del cursor"><i></i></button></div>
+    <div class="cfg-row"><strong>Color del brillo</strong><div class="swatches" id="cfgColors">
+      <button type="button" data-c="#ff8fa3" style="--c:#ff8fa3" aria-label="Rosa"></button><button type="button" data-c="#e5566a" style="--c:#e5566a" aria-label="Coral"></button>
+      <button type="button" data-c="#a78bfa" style="--c:#a78bfa" aria-label="Violeta"></button><button type="button" data-c="#4cc9f0" style="--c:#4cc9f0" aria-label="Azul"></button>
+      <button type="button" data-c="#86c98b" style="--c:#86c98b" aria-label="Verde"></button><button type="button" data-c="#e9c46a" style="--c:#e9c46a" aria-label="Ámbar"></button></div></div>
+    <div class="cfg-row"><strong>Intensidad</strong><div class="seg" data-k="spotLevel"><button type="button" data-v="soft">Tenue</button><button type="button" data-v="strong">Intensa</button></div></div>
+    <div class="cfg-row"><div><strong>Reducir animaciones</strong><small>Menos movimiento en pantalla</small></div><button type="button" class="switch" id="cfgMotion" role="switch" aria-checked="false" aria-label="Reducir animaciones"><i></i></button></div>
+    <div class="cfg-row"><div><strong>Sonidos</strong><small>Al guardar, borrar y avisar</small></div><button type="button" class="switch" id="cfgSound" role="switch" aria-checked="true" aria-label="Sonidos"><i></i></button></div>
+    <div class="cfg-row"><div><strong>Sonidos al tocar</strong><small>Un clic suave en botones, pestañas y menús</small></div><button type="button" class="switch" id="cfgTap" role="switch" aria-checked="true" aria-label="Sonidos al tocar"><i></i></button></div>
+    <div class="cfg-row"><strong>Volumen</strong><div class="seg" data-k="soundVol"><button type="button" data-v="low">Bajo</button><button type="button" data-v="mid">Medio</button><button type="button" data-v="high">Alto</button></div></div>
+    <div class="cfg-row"><strong>Probar sonidos</strong><div class="sfx-test" id="sfxTest"><button type="button" data-s="income">Ingreso</button><button type="button" data-s="expense">Gasto</button><button type="button" data-s="warn">Aviso</button><button type="button" data-s="goal">Meta</button></div></div>
+    <div class="cfg-row"><strong>Tamaño del texto</strong><div class="seg" data-k="size"><button type="button" data-v="normal">Normal</button><button type="button" data-v="big">Grande</button></div></div>
+  </div>
+  <div class="row"><button class="btn ghost" id="cfgClose">Cerrar</button></div>
+</dialog>
+
+<dialog id="dlgCats">
+  <h2>Categorías</h2>
+  <div id="catBox"></div>
+  <form id="frmCat" class="row">
+    <select id="cType" aria-label="Tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select>
+    <input id="cName" placeholder="Nueva categoría" maxlength="30" aria-label="Nombre">
+    <button class="btn">Añadir</button>
+  </form>
+  <div class="row"><button class="btn ghost" id="cClose">Cerrar</button></div>
+</dialog>
+
+<dialog id="dlgDeudas" aria-labelledby="dTitle">
+  <h2 id="dTitle">Deudas entre amigos</h2>
+  <p class="muted">Las deudas no suman ni restan en tu resumen, salvo las que marques con «El préstamo cuenta en mi saldo» y los abonos con «Contar en el resumen».</p>
+  <div class="seg" id="debtTabs"><button type="button" data-t="debo" class="on">Yo debo</button><button type="button" data-t="meDeben">Me deben</button></div>
+  <div id="debtTot" class="debt-tot"></div>
+  <div id="debtList" class="debt-list"></div>
+  <div class="row"><button type="button" class="btn ghost" id="dClose">Cerrar</button><button type="button" class="btn" id="btnDebtNew"><i data-lucide="plus"></i><span>Nueva deuda</span></button></div>
+</dialog>
+
+<dialog id="dlgDeuda">
+  <form id="frmDeuda" novalidate>
+    <h2 id="deudaTitle">Nueva deuda</h2>
+    <div class="seg" id="dSentido"><button type="button" data-v="debo" class="on">Yo le debo</button><button type="button" data-v="meDeben">Me debe</button></div>
+    <label>Persona<input id="dPersona" maxlength="30" list="dPersonas" autocomplete="off" placeholder="Ej. Carlos"><small class="fe" id="e-dPersona"></small></label>
+    <datalist id="dPersonas"></datalist>
+    <label>¿De qué es?<input id="dConcepto" maxlength="50" placeholder="Ej. Boletos del concierto"><small class="fe" id="e-dConcepto"></small></label>
+    <div class="g2">
+      <label>Monto (MXN)<input id="dMonto" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00"><small class="fe" id="e-dMonto"></small></label>
+      <label>Fecha<input id="dFecha" type="date" title="Elige una fecha"><small class="fe" id="e-dFecha"></small></label>
+    </div>
+    <label>Fecha para pagar (opcional)<input id="dLimite" type="date" title="Sin fecha" data-clear="1"><small class="fe" id="e-dLimite"></small></label>
+    <label>Notas (opcional)<textarea id="dNotas" rows="2" maxlength="200"></textarea></label>
+    <label class="chk"><span class="chk-t">El préstamo cuenta en mi saldo<small id="dCuentaTxt"></small></span><input type="checkbox" id="dCuenta"></label>
+    <p id="dErr" class="err" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" id="dCancel">Cancelar</button><button class="btn">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgAbono">
+  <form id="frmAbono" novalidate>
+    <h2 id="abTitle">Abonar</h2>
+    <p class="muted" id="abInfo"></p>
+    <label>Monto (MXN)<input id="abMonto" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00"><small class="fe" id="e-abMonto"></small></label>
+    <button type="button" class="btn ghost sm" id="abTodo"></button>
+    <label>Fecha<input id="abFecha" type="date" title="Elige una fecha"><small class="fe" id="e-abFecha"></small><small class="hint-prog" id="abFechaHint" aria-live="polite"></small></label>
+    <label>Nota (opcional)<input id="abNota" maxlength="60" placeholder="Ej. Transferencia"></label>
+    <label class="chk" id="abCuentaBox"><span class="chk-t">Contar en el resumen<small id="abCuentaTxt"></small></span><input type="checkbox" id="abCuenta"></label>
+    <label class="chk" id="abApartarBox" hidden><span class="chk-t">Apartar desde hoy<small>Lo resta de tu dinero disponible desde ya, aunque el pago sea después. Tu saldo real no cambia hasta ese día.</small></span><input type="checkbox" id="abApartar"></label>
+    <p id="abErr" class="err" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" id="abCancel">Cancelar</button><button class="btn" id="abOk">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgPlan" aria-labelledby="planTitle">
+  <form id="frmPlan" novalidate>
+    <h2 id="planTitle">Abonos constantes</h2>
+    <p class="muted" id="planInfo"></p>
+    <label>Monto de cada pago (MXN)<input id="pMonto" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00"><small class="fe" id="e-pMonto"></small></label>
+    <div class="seg plan-freq" id="pFreq" role="group" aria-label="Frecuencia"><button type="button" data-v="semanal">Cada semana</button><button type="button" data-v="quincenal">Cada quincena</button><button type="button" data-v="mensual">Cada mes</button></div>
+    <label>Primer pago<input id="pInicio" type="date" title="Elige una fecha"><small class="fe" id="e-pInicio"></small></label>
+    <label class="chk" id="pCuentaBox"><span class="chk-t">Contar en el resumen<small id="pCuentaTxt"></small></span><input type="checkbox" id="pCuenta"></label>
+    <p class="plan-resumen" id="planResumen" aria-live="polite"></p>
+    <p id="pErr" class="err" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost danger" id="pQuitar" hidden>Quitar plan</button><button type="button" class="btn ghost" id="pCancel">Cancelar</button><button class="btn">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgNews" aria-labelledby="newsTitle">
+  <h2 id="newsTitle">Novedades</h2>
+  <div id="newsBody" class="news-body"></div>
+  <div class="row"><button type="button" class="btn" id="newsClose">Cerrar</button></div>
+</dialog>
+
+<dialog id="dlgBk" aria-labelledby="bkTitle">
+  <h2 id="bkTitle"></h2>
+  <p class="muted" id="bkText"></p>
+  <textarea id="bkArea" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" aria-labelledby="bkTitle"></textarea>
+  <small class="fe" id="e-bk" role="alert"></small>
+  <div class="row"><button type="button" class="btn ghost" id="bkCancel">Cancelar</button><button type="button" class="btn ghost" id="bkFromClip">Pegar</button><button type="button" class="btn" id="bkOk">Restaurar</button></div>
+</dialog>
+
+<dialog id="dlgConfirm" class="confirm" aria-labelledby="cfTitle">
+  <div class="cf">
+    <div class="cf-ico" id="cfIco"></div>
+    <h2 id="cfTitle"></h2>
+    <p id="cfText"></p>
+    <input id="cfInput" maxlength="30" hidden aria-label="Nombre">
+    <div class="row"><button type="button" class="btn ghost" id="cfNo">Cancelar</button><button type="button" class="btn" id="cfYes">Aceptar</button></div>
+  </div>
+</dialog>
+
+<script src="version.js"></script>
+<script src="novedades.js"></script>
+<script src="core.js"></script>
+<script src="i18n.js"></script>
+<script src="animations.js"></script>
+<script src="sounds.js"></script>
+<script src="notify.js"></script>
+<script src="copias.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

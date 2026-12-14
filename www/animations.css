@@ -1,0 +1,162 @@
+/* FindTrack · animaciones y efectos al pasar el cursor.
+   Se carga después de styles.css, así que sus reglas ajustan las de ese archivo. */
+html{scroll-behavior:smooth}
+
+/* ---------- Fondo animado ---------- */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;width:42vmax;height:42vmax;border-radius:50%;filter:blur(90px);opacity:.2;animation:drift 22s ease-in-out infinite alternate}
+.bg i:first-child{background:var(--accent);top:-14vmax;left:-10vmax}
+.bg i:last-child{background:#a78bfa;bottom:-16vmax;right:-12vmax;opacity:.14;animation-duration:30s;animation-delay:-9s}
+[data-theme=light] .bg i{opacity:.12}
+.top,.side{background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(14px)}
+
+/* ---------- Animaciones base ---------- */
+@keyframes drift{to{transform:translate(14vmax,9vmax) scale(1.25)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.94)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-18px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes drop{from{opacity:0;transform:translateY(-8px) scale(.97)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes pulse{50%{transform:scale(1.2)}}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+
+/* ---------- Entradas (usan "backwards" para no dejar capas activas al terminar) ---------- */
+.view.on>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*70ms)}
+.stat{animation:pop .6s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(var(--i,0)*80ms)}
+.alert{animation:slideIn .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*90ms)}
+.alert.danger svg{animation:pulse 1.8s ease-in-out infinite}
+.bar i{transform-origin:left;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) .3s backwards}
+#list.enter .tx{animation:slideIn .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(min(var(--i,0),12)*45ms)}
+.filt[open] .filters{animation:rise .35s}
+dialog[open]{animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
+dialog[open]::backdrop{animation:fade .3s;backdrop-filter:blur(5px)}
+.cs.open .cs-list{animation:drop .22s cubic-bezier(.2,.9,.3,1)}
+.dp-g{animation:fade .3s}
+label.bad{animation:shake .4s}
+.fe:not(:empty){animation:rise .25s}
+.filt{z-index:6}
+
+/* ---------- Botones ---------- */
+.btn{position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.2,.9,.3,1.3),box-shadow .25s,filter .2s,background .3s,background-position .4s,border-color .25s,color .25s}
+.btn:not(.ghost){background:linear-gradient(110deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--accent2)));background-size:180% 100%}
+.btn:not(.ghost):hover{background-position:100% 0}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 45%,transparent)}
+.btn:active{transform:translateY(0) scale(.96)}
+.btn.ghost:hover{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:var(--accent2);color:var(--accent2)}
+.btn.ghost.danger:hover{background:color-mix(in srgb,var(--neg) 18%,transparent);border-color:var(--neg);color:var(--neg);box-shadow:0 8px 22px color-mix(in srgb,var(--neg) 35%,transparent)}
+.btn svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.4)}
+.btn:hover svg{transform:rotate(-12deg) scale(1.15)}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+
+/* ---------- Logo y menú lateral ---------- */
+.logo svg{transition:transform .7s cubic-bezier(.2,.9,.3,1.4)}
+.logo:hover svg{transform:rotate(360deg) scale(1.12)}
+.side button{position:relative;overflow:hidden;transition:background .25s,color .25s,transform .25s}
+.side button:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 28%,transparent),transparent);color:var(--text);transform:translateX(4px)}
+.side button svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.4),color .25s}
+.side button:hover svg{transform:scale(1.25) rotate(-8deg);color:var(--accent2)}
+.side button.on::before{content:"";position:absolute;left:0;top:20%;bottom:20%;width:3px;border-radius:3px;background:var(--accent2);animation:rise .35s}
+
+/* ---------- Tarjetas con brillo que sigue al cursor ---------- */
+.card{position:relative;transition:transform .3s cubic-bezier(.2,.9,.3,1),border-color .3s,box-shadow .3s;background:color-mix(in srgb,var(--card) 92%,transparent)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(190px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--spot-c,#ff8fa3) var(--spot-b,12%),transparent),transparent 70%)}
+.card:hover{border-color:color-mix(in srgb,var(--accent2) 60%,var(--border));box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.card:hover::after{opacity:1}
+.stat:hover{transform:translateY(-4px)}
+.filt summary{transition:color .2s}
+.filt summary:hover{color:var(--accent2)}
+
+/* ---------- Filas de movimientos ---------- */
+.tx{border-radius:10px;transition:background .25s,padding .25s}
+.tx:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 16%,transparent),transparent);padding-left:.6rem;padding-right:.6rem}
+.dot{transition:transform .25s,box-shadow .25s}
+.dot.ingreso{color:var(--pos)}.dot.gasto{color:var(--neg)}
+.tx:hover .dot{transform:scale(1.5);box-shadow:0 0 12px currentColor}
+
+/* ---------- Campos, menús y calendario ---------- */
+input,textarea,.cs-btn{transition:border-color .25s,box-shadow .25s,background .25s}
+input:hover,textarea:hover,.cs-btn:hover{border-color:var(--accent2);background:color-mix(in srgb,var(--accent) 8%,var(--card2))}
+input:focus,textarea:focus,.cs.open .cs-btn{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.cs-btn::after{transition:transform .3s}
+.cs.open .cs-btn::after{transform:translateY(-30%) rotate(225deg)}
+.cs-list li{transition:background .18s,transform .18s,color .18s}
+.cs-list li:hover,.cs-list li:focus{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 38%,transparent),color-mix(in srgb,var(--accent2) 14%,transparent));color:var(--text);transform:translateX(4px)}
+.dp button{transition:background .15s,transform .15s,box-shadow .15s}
+.dp button:hover{background:color-mix(in srgb,var(--accent) 45%,transparent);transform:scale(1.15)}
+.dp button.on{box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 50%,transparent)}
+
+@media(max-width:760px){.side button:hover{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
+
+/* ----- Bloque 1 ----- */
+@keyframes ringIn{from{stroke-dashoffset:var(--c)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes floaty{50%{transform:translateY(-6px)}}
+.ring .bar-r{animation:ringIn 1.2s cubic-bezier(.2,.8,.2,1) .2s backwards}
+.spark path{stroke-dasharray:1;animation:draw 1.2s cubic-bezier(.2,.8,.2,1) .3s backwards}
+.art{animation:floaty 5s ease-in-out infinite}
+
+/* ----- Pulido de interacción: acciones de fila, confirmación y cursor ----- */
+.act{transition:color .25s,background .25s,border-color .25s,transform .2s cubic-bezier(.2,.9,.3,1.3),box-shadow .25s}
+.act:hover{transform:translateY(-2px)}
+.act:active{transform:scale(.94)}
+.act.edit:hover{color:var(--accent2);border-color:var(--accent2);background:color-mix(in srgb,var(--accent) 16%,var(--card2));box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent)}
+.act.del:hover{color:#fff;border-color:var(--neg);background:var(--neg);box-shadow:0 6px 16px color-mix(in srgb,var(--neg) 45%,transparent)}
+.act svg,.lid{transition:transform .3s cubic-bezier(.2,.9,.3,1.4)}
+.act.edit:hover svg{transform:rotate(-14deg) translate(1px,-1px) scale(1.15)}
+.act.del:hover .lid{transform:translateY(-2px) rotate(-18deg)}
+
+.confirm[open] .cf-ico{animation:pop .5s cubic-bezier(.2,.9,.3,1.3) .1s backwards}
+.confirm.danger[open] .lid{animation:lidOpen .8s ease-in-out .4s}
+@keyframes lidOpen{40%,60%{transform:translateY(-3px) rotate(-18deg)}}
+.btn.danger-solid:not(.ghost):hover{box-shadow:0 8px 22px color-mix(in srgb,var(--neg) 50%,transparent)}
+
+.btn:not(.ghost)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s}
+.btn:not(.ghost):hover::after{transform:translateX(120%)}
+
+.hl{position:absolute;left:0;top:0;z-index:1;pointer-events:none;border-radius:10px;opacity:0;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 24%,transparent),color-mix(in srgb,var(--accent2) 8%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent2) 30%,transparent);transition:transform .3s cubic-bezier(.2,.9,.3,1.1),width .3s cubic-bezier(.2,.9,.3,1.1),height .3s,opacity .2s}
+@media(min-width:761px){.side{position:relative}}
+.tx:hover{background:none;padding-left:0;padding-right:0}
+.side button:hover:not(.on){background:none}
+.cs-list li:hover{background:none}
+.spot{position:absolute;left:0;top:0;width:260px;height:260px;border-radius:50%;opacity:0;transition:opacity .4s;background:radial-gradient(circle,color-mix(in srgb,var(--spot-c,#ff8fa3) var(--spot-a,9%),transparent),transparent 65%)}
+[data-theme=light] .spot{display:none}
+
+/* ----- Bloque 2 ----- */
+@keyframes shrink{to{transform:scaleX(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(24px) scale(.96)}}
+@keyframes toastOut{to{opacity:0;transform:scale(.95)}}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+.toast{animation:toastIn .35s cubic-bezier(.2,.9,.3,1.2) backwards}
+.toast.out{animation:toastOut .25s ease forwards}
+.tx.leaving{overflow:hidden;height:0!important;padding-top:0;padding-bottom:0;opacity:0;transform:translateX(28px);border-top-width:0;transition:height .3s cubic-bezier(.4,0,.2,1),padding .3s,opacity .25s,transform .3s}
+.fab{animation:pop .5s cubic-bezier(.2,.9,.3,1.4) backwards}
+@media(max-width:760px){dialog[open]{animation:sheetUp .38s cubic-bezier(.2,.9,.3,1)}}
+
+/* ----- Bloque 3 ----- */
+@keyframes growY{from{transform:scaleY(0)}}
+.hm{animation:pop .4s backwards;animation-delay:calc(var(--i,0)*6ms)}
+.wkb i{transform-origin:bottom;animation:growY .7s cubic-bezier(.2,.8,.2,1) .2s backwards}
+.t5 .bar i{transform-origin:left;animation:grow 1s cubic-bezier(.2,.8,.2,1) .3s backwards}
+
+/* ----- Bloque 4 ----- */
+.hm{animation-delay:calc(min(var(--i,0),60)*6ms)}
+.wl{transition:background .2s,transform .2s}
+.wl:hover{background:color-mix(in srgb,var(--accent) 18%,transparent);transform:translateY(-2px)}
+
+/* ----- Configuración: brillo apagable y animaciones reducidas ----- */
+.no-spot .spot,.no-spot .card::after,.reduce .spot{display:none}
+.reduce *,.reduce *::before,.reduce *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+.reduce{scroll-behavior:auto}
+
+/* ----- Táctil: entrada al deslizar entre secciones y brillo de la tarjeta bajo el dedo ----- */
+@keyframes swIn{from{opacity:0;transform:translateX(var(--sx,32px))}}
+.view.swipe{animation:swIn .32s cubic-bezier(.2,.8,.2,1) backwards}
+.card.glow::after{opacity:1}
+/* El brillo vive dentro de una capa que recorta lo que se sale de la pantalla: así nunca ensancha la página (en el APK, al llevar el dedo al borde derecho, la interfaz se reajustaba) */
+.spot-wrap{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50;mix-blend-mode:screen}
+.no-spot .spot-wrap,.reduce .spot-wrap,[data-theme=light] .spot-wrap{display:none}
